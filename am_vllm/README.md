@@ -86,8 +86,23 @@ existing evaluator, render its chat as usual, verify the rendered text starts wi
 ## Validation
 
 One A100-80GB, 2026-12-23. `results/` keeps the comparison reports (`report_A.json`, `report_B.json`) and the CPU check; the
-caches and raw outputs (several GB) are not committed. Reproduce with `bash job_validate.sh B A` (stages with existing outputs
-are skipped).
+raw outputs are committed too; only the caches themselves (about 300 MB each) are not. What is in `results/` and `logs/`:
+
+| path | content |
+| --- | --- |
+| `results/report_A.json`, `results/report_B.json` | the comparison numbers in the table below |
+| `results/hf_A.pt`, `results/hf_B.pt` | HF reference: question tokens, teacher-forced log-probs, greedy outputs (AM, beta = 0, full context) |
+| `results/vllm_A/`, `results/vllm_B/` | vLLM outputs per mode: `am` (flex), `am_aug` (augment), `*_zero` (beta = 0), `full` / `full_flash` (uncompacted context), `swap` |
+| `results/vllm_A_pool2k/` | timing run with a smaller KV pool |
+| `results/cpu_check_rerotation.json` | CPU check of the re-rotation/padding math |
+| `logs/validation_A100.log` | log of the validation job (local paths replaced) |
+
+Recompute the reports from the committed outputs on CPU (no GPU, no cache needed; `--cache` is only a label there):
+```bash
+python validate_am_vllm.py compare --hf results/hf_A.pt --vllm-dir results/vllm_A --out report_A.json --cache cache_A.pt
+```
+Full rerun on one GPU (exports the caches, then HF and vLLM runs; stages with existing outputs are skipped):
+`bash job_validate.sh B A`.
 
 Caches (exported with the authors' code, Qwen3-4B, ratio 0.1, `optimized_agnostic.json` budgets, max ratio per head 0.75):
 - **A** QuALITY article 0, `highest_attn_keys_rms_nnls2_-3_3_lsq_on-policy` + `ss-plus-repeat`, `--max-model-len 131072`

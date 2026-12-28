@@ -251,7 +251,7 @@ def stage_compare(a):
 if __name__ == '__main__':
     ap = argparse.ArgumentParser()
     ap.add_argument('stage', choices=['hf', 'vllm', 'compare'])
-    ap.add_argument('--cache', required=True)
+    ap.add_argument('--cache', help='cache file (required for hf/vllm; only a label in the compare report)')
     ap.add_argument('--hf')
     ap.add_argument('--cache2', help='swap mode: the cache the engine is created with before swapping to --cache')
     ap.add_argument('--out', required=True)
@@ -269,4 +269,5 @@ if __name__ == '__main__':
     if a.cache2: a.cache2 = os.path.abspath(a.cache2)
     if a.hf: a.hf = os.path.abspath(a.hf)
     if a.vllm_dir: a.vllm_dir = os.path.abspath(a.vllm_dir)
+    if a.stage != 'compare' and not a.cache: ap.error('--cache is required for the hf and vllm stages')
     dict(hf=stage_hf, vllm=stage_vllm, compare=stage_compare)[a.stage](a)
