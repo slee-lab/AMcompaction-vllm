@@ -62,3 +62,7 @@ If you found this work useful, please cite:
       url={https://arxiv.org/abs/2602.16284}, 
 }
 ```
+
+## Serving compacted caches with vLLM
+
+`am_vllm/` serves caches produced by this repository inside vLLM 0.11 (V1 engine), validated against the HF generation path. See [am_vllm/README.md](am_vllm/README.md).

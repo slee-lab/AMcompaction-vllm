@@ -1,0 +1,29 @@
+{
+ "native": {
+  "emulation": {
+   "max_abs_logprob_diff": 0.000274658203125,
+   "top1_agree": 1.0
+  },
+  "no_rotate": {
+   "max_abs_logprob_diff": 27.99713706970215,
+   "top1_agree": 0.6095238327980042
+  },
+  "T": 305,
+  "P": 160,
+  "n_question_tokens": 105
+ },
+ "yarn3.2": {
+  "emulation": {
+   "max_abs_logprob_diff": 0.0005950927734375,
+   "top1_agree": 1.0
+  },
+  "no_rotate": {
+   "max_abs_logprob_diff": 27.645418167114258,
+   "top1_agree": 0.6380952596664429
+  },
+  "vllm_vs_hf_inv_freq_max_rel_diff": 0.0,
+  "T": 305,
+  "P": 160,
+  "n_question_tokens": 105
+ }
+}

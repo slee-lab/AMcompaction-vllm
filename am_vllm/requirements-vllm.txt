@@ -1,0 +1,4 @@
+# versions used for the vLLM serving path (am_vllm/), in addition to the repository's requirements
+torch==2.8.0
+transformers==4.57.1
+vllm==0.11.0
