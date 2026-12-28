@@ -45,6 +45,7 @@ from the cache file; the connector asserts it).
 | --- | --- |
 | `am_export.py` | runs the authors' compaction on one context (QuALITY article or `--context-file`) and saves `cache.pt` |
 | `am_vllm.py` | KV connector, FlexAttention beta patch, `make_am_llm`, `swap_am_cache`, `prepare_prefix` |
+| `am_infer.py`, `job_infer.sh` | inference only: questions from a JSONL file (or stored in the cache) -> generations JSONL |
 | `am_generate_example.py` | minimal 5-sample thinking-mode generation from a cache |
 | `cpu_check_rerotation.py` | CPU check of the re-rotation/padding math inside the authors' HF model |
 | `validate_am_vllm.py`, `job_validate.sh` | GPU validation vLLM vs the authors' HF path |
@@ -70,7 +71,17 @@ python am_export.py --out cache.pt --context-file my_context.txt ...   # any tex
 The file holds the per-layer keys/values/beta exactly as `compact_kv_cache` returned them, `original_seq_len`, per-head lengths,
 the context token ids and text, the RoPE config, method settings, timings and the dataset questions (if any).
 
-Serve:
+Inference only, as a job (one GPU; one engine per cache; outputs `OUT_DIR/<cache>.jsonl` + `.meta.json`):
+```bash
+bash job_infer.sh OUT_DIR cache_0.pt cache_1.pt ...                       # questions stored in each cache (e.g. QuALITY)
+AM_INFER_ARGS="--questions my_questions.jsonl --n 1 --temperature 0" bash job_infer.sh OUT_DIR cache.pt
+python am_infer.py --help                                                  # all options (sampling, --no-thinking, --limit, --impl)
+```
+`--questions` lines are `{"id", "question", "options"?}` (formatted with the authors' `format_question`) or `{"id", "prompt"}`
+(raw text that follows the compacted context). Each output line has the prompt, the n generations, finish reasons and, for
+multiple choice, the parsed choices and the gold label.
+
+Serve from your own code:
 ```python
 from am_vllm import make_am_llm, swap_am_cache          # sets VLLM_ATTENTION_BACKEND=FLEX_ATTENTION itself
 llm, P, placeholder = make_am_llm('cache.pt', impl='augment', max_model_len=16384, gpu_memory_utilization=0.6)
