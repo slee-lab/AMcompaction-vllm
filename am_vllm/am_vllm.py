@@ -410,7 +410,7 @@ def make_am_llm(cache_path, model=None, zero_beta=False, beta_dtype='bfloat16', 
                           kv_connector_extra_config=dict(am_cache_path=os.path.abspath(cache_path), num_tokens=P,
                                                          zero_beta=bool(zero_beta), beta_dtype=beta_dtype, impl=impl,
                                                          augment_dim=int(augment_dim)))
-    llm_kwargs.setdefault('disable_cascade_attn', __import__('os').environ.get('VLLM_CASCADE') != '1')  # 2026-12-28: vLLM cascade attention (shared prefix >= 256 tokens) produced repetition loops; disabled unless VLLM_CASCADE=1
+    llm_kwargs.setdefault('disable_cascade_attn', __import__('os').environ.get('VLLM_CASCADE') != '1')  # vLLM 0.10.2/0.11.0 cascade attention (shared prefix >= 256 tokens) produced repetition loops in long sampled outputs; disabled unless VLLM_CASCADE=1 (see README)
     llm = LLM(model=model, block_size=block_size, kv_transfer_config=kv, **llm_kwargs)
     tok = AutoTokenizer.from_pretrained(model)
     ph = tok.pad_token_id if tok.pad_token_id is not None else 0

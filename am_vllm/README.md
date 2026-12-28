@@ -33,6 +33,14 @@ RoPE positions `T, T+1, ...` (T = original context length; `models/cache.py`, `r
    physical-to-logical kv conversion uses the backend's own block-table inverse (`physical_to_logical`, `doc_ids`).
    By default beta is rounded to bfloat16, because the authors' generation casts beta to the model dtype.
 
+**Cascade attention is disabled by default.** Every request here shares the same long prefix (the P placeholder slots), which
+makes vLLM 0.10.2/0.11.0 use cascade attention for the shared part. With it on we observed degenerate repetition loops in long
+sampled generations (also without AM, e.g. a long document in the system prompt); with `disable_cascade_attn=True` they
+disappeared. `make_am_llm` therefore passes `disable_cascade_attn=True` unless you pass it yourself or set `VLLM_CASCADE=1`.
+Cascade attention is only a speed optimization (same math), so disabling it changes speed (about 1.2-1.3x slower decoding in our
+runs), not the intended outputs. The validation below (2026-12-23) predates this default; its teacher-forced and 256-token greedy
+comparisons did not show the loops, which appeared in long (thousands of tokens) sampled thinking outputs.
+
 Constraints: one cache served at a time per engine (all requests must start with the `P` placeholders); a different cache can be
 swapped in without restarting (`swap_am_cache`, needs `VLLM_ENABLE_V1_MULTIPROCESSING=0`, same RoPE config, padded length `<= P`
 of the engine; create the engine with `num_tokens=` the largest P you need). Standard attention only (no sliding-window layers),
